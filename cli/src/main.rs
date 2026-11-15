@@ -116,6 +116,9 @@ async fn run() -> Result<()> {
     secure_dirs();
     let dir = data_dir()?;
     std::fs::create_dir_all(&dir).with_context(|| format!("could not create {}", dir.display()))?;
+    // The store is encrypted with a key from the keyring.
+    mailrs_sync::db_key::unlock(&dir.join("mailrs.db"))
+        .context("could not unlock the encrypted mail store")?;
     let db = Db::open(&dir.join("mailrs.db"))?;
     match cli.command {
         Command::Account(AccountCommand::Add) => add_account(&db).await,

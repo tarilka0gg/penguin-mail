@@ -49,6 +49,11 @@ struct Readers {
 impl Db {
     /// Opens and migrates the database, then starts the writer thread.
     pub fn open(path: &Path) -> Result<Db> {
+        // A store from before encryption is rewritten
+        // encrypted before anything else opens it.
+        if crate::cipher::is_set() && crate::cipher::is_plaintext(path) {
+            crate::cipher::encrypt_in_place(path)?;
+        }
         let mut writer = open_connection(path)?;
         let (sender, jobs) = mpsc::channel::<Job>();
         std::thread::Builder::new()
@@ -239,7 +244,7 @@ impl Inner {
     }
 
     fn open_reader(&self) -> Result<Connection> {
-        let conn = Connection::open(&self.path)?;
+        let conn = crate::cipher::open(&self.path)?;
         configure(&conn)?;
         conn.pragma_update(None, "query_only", true)?;
         Ok(conn)

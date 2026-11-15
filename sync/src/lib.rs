@@ -11,6 +11,7 @@ pub mod certificate;
 pub mod config;
 mod connect;
 pub mod contacts;
+pub mod db_key;
 mod engine;
 mod error;
 pub mod events;

@@ -239,6 +239,12 @@ impl Core {
             Err(err) => return Err(err.into()),
         };
         let db_path: PathBuf = dir.join("mailrs.db");
+        // The store is encrypted with a key from the keyring.
+        // The demo's store is throwaway and stays plain.
+        if !demo {
+            mailrs_sync::db_key::unlock(&db_path)
+                .context("could not unlock the encrypted mail store")?;
+        }
         let db = match Db::open(&db_path) {
             Ok(db) => db,
             Err(err @ StoreError::Migration { .. }) => {

@@ -1275,7 +1275,7 @@ pub fn open_connection(path: &Path) -> Result<Connection> {
 /// `open_connection` up to the end of `migrations`, so a test can hand it
 /// one that fails.
 fn open_with(path: &Path, migrations: &[&str]) -> Result<Connection> {
-    let mut conn = Connection::open(path)?;
+    let mut conn = crate::cipher::open(path)?;
     configure(&conn)?;
     conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get::<_, String>(0))?;
     let current = usize::try_from(schema_version(&conn)?).unwrap_or(0);
@@ -1346,7 +1346,7 @@ fn restore(path: &Path, copy: &Path) -> io::Result<()> {
 /// counts by those rowids. A store old enough to have no tally needs
 /// nothing.
 fn mark_tally_stale(path: &Path) -> rusqlite::Result<()> {
-    let conn = Connection::open(path)?;
+    let conn = crate::cipher::open(path)?;
     let has_tally: bool = conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'contact_marks')",
         [],

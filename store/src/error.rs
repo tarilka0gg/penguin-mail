@@ -13,6 +13,9 @@ pub enum StoreError {
     /// sends the message as well.
     #[error("the server holds this message until it is called back")]
     Held,
+    /// The store could not be encrypted or opened with its key.
+    #[error("mail store encryption: {0}")]
+    Encryption(String),
     #[error("could not copy the mail store before updating it: {0}")]
     SafetyCopy(String),
     /// A migration failed and the copy taken before it was put back.

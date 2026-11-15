@@ -8,6 +8,7 @@ pub mod bookings;
 pub mod calendar;
 pub mod calendar_list;
 pub mod certificates;
+pub mod cipher;
 pub mod contact_offers;
 pub mod contacts;
 mod db;
